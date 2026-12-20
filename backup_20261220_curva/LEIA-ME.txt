@@ -1,0 +1,51 @@
+DASHBOARD MPOX — casos por região e estado
+==========================================
+
+Arquivos
+--------
+- index.html  -> aplicativo web interativo e responsivo (abra no navegador)
+- dados.json  -> números do painel (fonte, cards, separação, matriz ano x UF)
+- micro.json  -> microdados oficiais agregados por data/UF (dia, semana, mês, trimestre, ano)
+- gerar.py     -> reconstrói o index.html a partir de dados.json + micro.json
+- gerar_micro.py -> baixa os microdados da API oficial e reescreve micro.json
+- backup_20261220/ -> cópia dos arquivos antes da mudança de granularidade
+
+Como atualizar os dados
+-----------------------
+1. Edite dados.json com os novos números do painel oficial:
+   https://www.gov.br/saude/pt-br/composicao/svsa/cnie/painel-mpox
+2. Para atualizar também a série do gráfico (dia/semana/mês/trimestre/ano),
+   rode: python3 gerar_micro.py
+3. Rode:  python3 gerar.py
+4. O index.html é reescrito automaticamente.
+
+Granularidade do gráfico
+------------------------
+No seletor "Granularidade do gráfico" é possível trocar a evolução entre
+Ano, Trimestre, Mês, Semana epidemiológica e Dia. A série vem dos microdados
+da API oficial (e-SUS Sinan), com a data exata de notificação e a UF da
+unidade notificadora. Ela respeita o filtro de região. Os números podem
+divergir um pouco dos cards do Painel Mpox porque as bases têm datas de
+atualização diferentes; isso está avisado dentro do aplicativo.
+
+Atualização diária automática
+-----------------------------
+O painel oficial é interativo (Power BI) e não tem uma API pública de
+consulta (acesso direto retorna 401). Por isso a leitura dos números é
+feita pelo navegador. Para atualizar todo dia sem intervenção, é necessário
+publicar o site e agendar uma rotina que releia o painel, atualize dados.json
+e rode gerar.py. Isso depende de autorização para publicar.
+
+Fontes
+------
+- Painel Mpox, Ministério da Saúde (dados até 18/12/2026)
+- API de Dados Abertos do MS, e-SUS Sinan (microdados de mpox):
+  https://apidadosabertos.saude.gov.br/vigilancia-e-meio-ambiente/mpox
+- Agência Brasil (15/12/2026) e imprensa que cita o painel para as divisões
+  de SP, RJ e MG (15/12/2026).
+
+Nota sobre "em confirmação"
+---------------------------
+= casos prováveis + suspeitos em investigação (ainda não confirmados).
+O painel separa essas categorias só no total nacional. Por estado, mostra
+confirmados + prováveis somados.

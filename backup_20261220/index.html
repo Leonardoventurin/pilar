@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mpox no Brasil — casos por região e estado</title>
+<meta name="description" content="Painel interativo e responsivo com os casos de mpox no Brasil por região e por estado, separando casos confirmados e prováveis, com dados oficiais do Ministério da Saúde.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mpox no Brasil — casos por região e estado">
+<meta property="og:description" content="Casos de mpox no Brasil por região e estado, separando confirmados e prováveis — Ministério da Saúde.">
+<meta name="twitter:card" content="summary">
+<style>
+:root{
+ --bg:#f3f6f4; --paper:#ffffff; --ink:#1c2a23; --muted:#66766d; --line:#e0e8e3;
+ --green:#2f7d5b; --green-d:#1d5c41; --green-l:#e8f3ed; --blue:#3d6ea8;
+ --amber:#d98a34; --amber-l:#fdf1e3; --red:#b85050; --red-l:#f9eaea;
+ --radius:16px; --shadow:0 6px 20px rgba(28,42,35,.06);
+ font-family:"Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); background:var(--bg);
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 44px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:16px}
+h1{margin:0;font-size:clamp(22px,4vw,30px);letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+.source{font-size:13px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+.source a{color:var(--green-d);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.controls label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+select{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;color:var(--ink);font:inherit;font-size:14px;min-width:180px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.kpi .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi .value{font-size:clamp(22px,3.4vw,28px);font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi .foot{font-size:12px;color:var(--muted);margin-top:3px}
+.kpi.g{border-top:4px solid var(--green)} .kpi.a{border-top:4px solid var(--amber)}
+.kpi.b{border-top:4px solid var(--blue)} .kpi.r{border-top:4px solid var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);min-width:0}
+.card.wide{grid-column:1/-1}
+.card h2{margin:0 0 3px;font-size:17px}
+.card .hint{margin:0 0 13px;font-size:12px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:104px 1fr 58px;gap:9px;align-items:center;font-size:13px;cursor:default}
+.bar-row.click{cursor:pointer}
+.bar-row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.track{background:#eef2ef;height:13px;border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;min-width:2px;transition:width .35s ease}
+.f-green{background:linear-gradient(90deg,var(--green),#5aa882)}
+.f-blue{background:linear-gradient(90deg,var(--blue),#7ba3d0)}
+.f-amber{background:linear-gradient(90deg,var(--amber),#eab070)}
+.f-red{background:linear-gradient(90deg,var(--red),#d68080)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:11px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+.stack{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:10px 0}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;min-width:0}
+.split-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+.split{border:1px solid var(--line);border-radius:12px;padding:12px}
+.split h3{margin:0 0 8px;font-size:14px}
+.split .ln{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.split .ln:last-child{border-bottom:0}
+.split small{color:var(--muted);font-size:11px;display:block;margin-top:7px}
+.trend svg{width:100%;height:auto;display:block}
+.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex:0 0 auto}
+.legend-list{display:flex;flex-direction:column;gap:6px;font-size:13px;flex:1;min-width:150px}
+.legend-list div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.table-wrap{overflow:auto;max-height:440px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid #edf1ee;white-space:nowrap}
+th{position:sticky;top:0;background:#f2f6f3;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);z-index:1;cursor:pointer;user-select:none}
+th:hover{color:var(--green-d)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#f7faf8}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;background:var(--green-l);color:var(--green-d);font-weight:600}
+.note{background:var(--amber-l);border:1px solid #f0dcbf;color:#7a5633;border-radius:12px;padding:12px 14px;font-size:13px;margin-top:14px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}.bar-row{grid-template-columns:88px 1fr 48px}.controls label{width:100%}select{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Mpox no Brasil — casos por região e estado</h1><p class="sub">Painel interativo — gráficos por região e por estado</p></div>
+ <div class="source">Fonte: <a id="sourceLink" href="#" target="_blank" rel="noopener">Painel Mpox — Ministério da Saúde</a><br>Dados até <strong id="updated"></strong> · gerado em <span id="generated"></span></div>
+</header>
+
+<div class="controls">
+ <label>Período<select id="yearSel"></select></label>
+ <label>Região<select id="regionSel"></select></label>
+</div>
+
+<section class="kpis">
+ <div class="kpi g"><div class="label">Casos no período</div><div class="value" id="kpiTotal">—</div><div class="foot" id="kpiTotalFoot"></div></div>
+ <div class="kpi b"><div class="label">Estado com mais casos</div><div class="value" id="kpiTopState">—</div><div class="foot" id="kpiTopStateFoot"></div></div>
+ <div class="kpi a"><div class="label">Região com mais casos</div><div class="value" id="kpiTopRegion">—</div><div class="foot" id="kpiTopRegionFoot"></div></div>
+ <div class="kpi r"><div class="label">Em confirmação (Brasil)</div><div class="value" id="kpiPending">—</div><div class="foot">prováveis + suspeitos, acumulado</div></div>
+</section>
+
+<div class="grid">
+ <section class="card">
+  <h2>Casos por região</h2><p class="hint">Confirmados + prováveis · clique para filtrar</p>
+  <div class="bars" id="regionBars"></div>
+ </section>
+ <section class="card">
+  <h2>Casos por estado</h2><p class="hint">Top 12 · respeita o filtro de região</p>
+  <div class="bars" id="stateBars"></div>
+ </section>
+</div>
+
+<div class="grid">
+ <section class="card trend">
+  <h2>Evolução por ano</h2><p class="hint">Confirmados + prováveis · conforme filtro de região</p>
+  <div id="trend"></div>
+ </section>
+ <section class="card">
+  <h2>Participação por região</h2><p class="hint">Distribuição no período selecionado</p>
+  <div class="donut-wrap"><svg class="donut" id="donut" viewBox="0 0 120 120" aria-label="Gráfico de rosca por região"></svg><div class="legend-list" id="donutLegend"></div></div>
+ </section>
+</div>
+
+<section class="card wide">
+ <h2>Confirmados × prováveis × suspeitos</h2>
+ <p class="hint">Separação nacional (acumulado 2022–2026) e detalhes por estado onde a fonte divulgou</p>
+ <div class="stack" id="stack"></div>
+ <div class="legend">
+  <span><i class="sw" style="background:var(--green)"></i>Confirmados <strong id="lgConf"></strong></span>
+  <span><i class="sw" style="background:var(--amber)"></i>Prováveis <strong id="lgProv"></strong></span>
+  <span><i class="sw" style="background:var(--blue)"></i>Suspeitos <strong id="lgSusp"></strong></span>
+  <span><i class="sw" style="background:var(--red)"></i>Óbitos <strong id="lgObit"></strong></span>
+ </div>
+ <div class="split-list" id="splits"></div>
+</section>
+
+<section class="card wide table-card">
+ <h2>Dados por estado</h2><p class="hint">Clique no cabeçalho para ordenar · mesma base da planilha</p>
+ <div class="table-wrap"><table><thead><tr>
+  <th data-k="uf">UF</th><th data-k="name">Estado</th><th data-k="region">Região</th>
+  <th class="n" data-k="periodo">Casos no período</th><th class="n" data-k="acum">Acumulado 2022–2026</th>
+ </tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<div class="note" id="note"></div>
+<footer>Dashboard gerado automaticamente · use o link da fonte para números atualizados</footer>
+</div>
+
+<script id="payload" type="application/json">{"titulo":"Mpox no Brasil — casos por região e estado","fonte":"Painel Mpox — Ministério da Saúde","fonteUrl":"https://www.gov.br/saude/pt-br/composicao/svsa/cnie/painel-mpox","atualizado":"18/12/2026","gerado":"20/12/2026","notaSeparacao":"O painel oficial mostra, por estado, apenas a soma de casos confirmados + prováveis. A separação por estado entre confirmados, prováveis e suspeitos não é exibida em tabela para download. Os totais nacionais separados abaixo vêm dos cards do painel; as divisões por estado marcadas como 'imprensa' vêm de matérias que citam o painel em 15/12/2026.","cards":{"confirmados":17664,"provaveis":519,"suspeitos":3115,"obitos":23,"periodo":"acumulado 2022–2026"},"splits":{"SP":{"confirmados":934,"provaveis":20,"suspeitos":391,"obitos":1,"fonte":"imprensa (15/12/2026)"},"RJ":{"confirmados":838,"provaveis":23,"suspeitos":466,"obitos":3,"fonte":"imprensa (15/12/2026)"},"MG":{"confirmados":118,"provaveis":9,"suspeitos":180,"obitos":0,"fonte":"imprensa (15/12/2026)"}},"ufs":["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"],"nomes":{"AC":"Acre","AL":"Alagoas","AM":"Amazonas","AP":"Amapá","BA":"Bahia","CE":"Ceará","DF":"Distrito Federal","ES":"Espírito Santo","GO":"Goiás","MA":"Maranhão","MG":"Minas Gerais","MS":"Mato Grosso do Sul","MT":"Mato Grosso","PA":"Pará","PB":"Paraíba","PE":"Pernambuco","PI":"Piauí","PR":"Paraná","RJ":"Rio de Janeiro","RN":"Rio Grande do Norte","RO":"Rondônia","RR":"Roraima","RS":"Rio Grande do Sul","SC":"Santa Catarina","SE":"Sergipe","SP":"São Paulo","TO":"Tocantins"},"regioes":{"AC":"Norte","AL":"Nordeste","AM":"Norte","AP":"Norte","BA":"Nordeste","CE":"Nordeste","DF":"Centro-Oeste","ES":"Sudeste","GO":"Centro-Oeste","MA":"Nordeste","MG":"Sudeste","MS":"Centro-Oeste","MT":"Centro-Oeste","PA":"Norte","PB":"Nordeste","PE":"Nordeste","PI":"Nordeste","PR":"Sul","RJ":"Sudeste","RN":"Nordeste","RO":"Norte","RR":"Norte","RS":"Sul","SC":"Sul","SE":"Nordeste","SP":"Sudeste","TO":"Norte"},"anos":{"2022":[3,26,350,3,161,496,310,194,596,115,630,159,123,109,102,332,32,477,1384,131,8,9,340,447,76,4233,17],"2023":[0,4,11,0,38,11,23,21,102,20,60,1,4,29,1,26,3,50,168,11,1,0,13,66,13,151,3],"2024":[1,3,85,0,69,26,56,12,35,1,75,15,21,60,19,28,2,53,336,6,2,1,24,23,8,1101,0],"2025":[0,1,90,1,26,13,24,41,46,2,131,11,4,34,1,16,0,44,122,2,2,0,28,91,4,393,0],"2026":[0,0,3,0,60,462,138,6,41,66,144,46,9,21,93,55,23,36,890,20,21,2,56,64,4,1016,1]},"yearTotals":{"2022":10863,"2023":830,"2024":2062,"2025":1127,"2026":3277},"acumulado":[4,34,539,4,354,1008,551,274,820,204,1040,232,161,253,216,457,60,660,2900,170,34,12,461,691,105,6894,21],"acumTotal":18159}</script>
+<script>
+(function(){
+ const D=JSON.parse(document.getElementById('payload').textContent);
+ const REGIONS=['Norte','Nordeste','Centro-Oeste','Sudeste','Sul'];
+ const COLORS={'Norte':'#3d6ea8','Nordeste':'#d98a34','Centro-Oeste':'#2f7d5b','Sudeste':'#1d5c41','Sul':'#7ba3d0'};
+ const fmt=n=>Number(n).toLocaleString('pt-BR');
+ const $=id=>document.getElementById(id);
+ $('sourceLink').href=D.fonteUrl; $('sourceLink').textContent=D.fonte;
+ $('updated').textContent=D.atualizado; $('generated').textContent=D.gerado;
+ $('note').innerHTML='<strong>Leia assim:</strong> '+D.notaSeparacao;
+
+ const yearSel=$('yearSel'), regionSel=$('regionSel'), ALLR='Todas as regiões';
+ Object.keys(D.anos).sort().forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent='Ano de '+y;yearSel.appendChild(o);});
+ const oa=document.createElement('option');oa.value='__all';oa.textContent='Acumulado 2022–2026';yearSel.appendChild(oa);
+ yearSel.value=Object.keys(D.anos).sort().at(-1);
+ [ALLR,...REGIONS].forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;regionSel.appendChild(o);});
+
+ const inRegion=u=>regionSel.value===ALLR||D.regioes[u]===regionSel.value;
+ function values(){
+   const sel=yearSel.value, arr=sel==='__all'?D.acumulado:D.anos[sel];
+   const m={}; D.ufs.forEach((u,i)=>m[u]=arr[i]||0); return m;
+ }
+ function regionTotals(m){const t={};REGIONS.forEach(r=>t[r]=0);D.ufs.forEach(u=>{if(inRegion(u))t[D.regioes[u]]+=m[u];});return t;}
+ function bars(el,items,cls,click){
+   const max=Math.max(1,...items.map(x=>x.value));
+   el.innerHTML=items.map(x=>'<div class="bar-row '+(click?'click':'')+'" '+(click?'data-name="'+x.name+'"':'')+'><div class="name" title="'+x.name+'">'+x.name+'</div><div class="track"><div class="fill '+cls+'" style="width:'+(x.value/max*100).toFixed(2)+'%"></div></div><div class="num">'+fmt(x.value)+'</div></div>').join('');
+ }
+ function donut(rt,total){
+   const svg=$('donut'); let a=-90,parts='';
+   REGIONS.forEach(r=>{const val=rt[r];if(!val)return;const frac=val/total,b=a+frac*360,large=frac>.5?1:0;
+     const x1=60+50*Math.cos(a*Math.PI/180),y1=60+50*Math.sin(a*Math.PI/180),x2=60+50*Math.cos(b*Math.PI/180),y2=60+50*Math.sin(b*Math.PI/180);
+     parts+='<path d="M 60 60 L '+x1.toFixed(2)+' '+y1.toFixed(2)+' A 50 50 0 '+large+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2)+' Z" fill="'+COLORS[r]+'"><title>'+r+': '+fmt(val)+'</title></path>';a=b;});
+   svg.innerHTML=parts+'<circle cx="60" cy="60" r="30" fill="#fff"></circle><text x="60" y="57" text-anchor="middle" font-size="11" fill="#66766d">Total</text><text x="60" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a23">'+fmt(total)+'</text>';
+   $('donutLegend').innerHTML=REGIONS.map(r=>'<div><span><i class="sw" style="background:'+COLORS[r]+'"></i>'+r+'</span><strong>'+fmt(rt[r])+'</strong></div>').join('');
+ }
+ function trend(m){
+   const ys=Object.keys(D.anos).sort(), vals=ys.map(y=>D.ufs.reduce((s,u)=>s+(inRegion(u)?(D.anos[y][D.ufs.indexOf(u)]||0):0),0));
+   const max=Math.max(1,...vals)*1.12,W=520,H=210,L=42,R=12,T=14,B=32;
+   const px=i=>L+i*(W-L-R)/(ys.length-1),py=v=>H-B-(v/max)*(H-T-B);
+   const pts=vals.map((v,i)=>px(i).toFixed(1)+','+py(v).toFixed(1)).join(' ');
+   let grid='';
+   for(let k=0;k<=4;k++){const v=max*k/4,y=py(v);grid+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'" stroke="#e7ede9"/><text x="'+(L-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="10" fill="#87968e">'+Math.round(v).toLocaleString('pt-BR')+'</text>';}
+   const circles=ys.map((y,i)=>'<circle cx="'+px(i).toFixed(1)+'" cy="'+py(vals[i]).toFixed(1)+'" r="4" fill="#fff" stroke="#2f7d5b" stroke-width="2"><title>'+y+': '+fmt(vals[i])+'</title></circle><text x="'+px(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#66766d">'+y+'</text>').join('');
+   $('trend').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução anual dos casos">'+grid+'<polygon points="'+L+','+(H-B)+' '+pts+' '+px(ys.length-1).toFixed(1)+','+(H-B)+'" fill="#e8f3ed"/><polyline points="'+pts+'" fill="none" stroke="#2f7d5b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+circles+'</svg>';
+ }
+ function separation(){
+   const c=D.cards, parts=[['Confirmados',c.confirmados,'f-green'],['Prováveis',c.provaveis,'f-amber'],['Suspeitos',c.suspeitos,'f-blue']];
+   const tot=c.confirmados+c.provaveis+c.suspeitos;
+   $('stack').innerHTML=parts.map(p=>'<div class="'+p[2]+'" style="width:'+(p[1]/tot*100).toFixed(2)+'%" title="'+p[0]+': '+fmt(p[1])+'">'+fmt(p[1])+'</div>').join('');
+   $('lgConf').textContent=fmt(c.confirmados);$('lgProv').textContent=fmt(c.provaveis);$('lgSusp').textContent=fmt(c.suspeitos);$('lgObit').textContent=fmt(c.obitos);
+   const keys=Object.keys(D.splits);
+   $('splits').innerHTML=keys.map(u=>{const s=D.splits[u];return '<div class="split"><h3>'+D.nomes[u]+' ('+u+') — 2026</h3>'+
+     '<div class="ln"><span>Confirmados</span><strong>'+fmt(s.confirmados)+'</strong></div>'+
+     '<div class="ln"><span>Prováveis</span><strong>'+fmt(s.provaveis)+'</strong></div>'+
+     '<div class="ln"><span>Suspeitos</span><strong>'+fmt(s.suspeitos)+'</strong></div>'+
+     '<div class="ln"><span>Óbitos</span><strong>'+fmt(s.obitos)+'</strong></div>'+
+     '<small>Fonte: '+s.fonte+'</small></div>';}).join('')+
+     '<div class="split"><h3>Demais estados</h3><div style="font-size:13px;color:#66766d">A separação confirmados/prováveis/suspeitos por UF não é divulgada em tabela no painel oficial. Consulte o link da fonte para detalhes.</div></div>';
+ }
+ let sortKey='periodo', sortDir=-1;
+ function table(m){
+   const shown=D.ufs.filter(inRegion).map(u=>({uf:u,name:D.nomes[u],region:D.regioes[u],periodo:m[u],acum:D.acumulado[D.ufs.indexOf(u)]}));
+   shown.sort((a,b)=>{let x=a[sortKey],y=b[sortKey];if(typeof x==='string')return x.localeCompare(y,'pt-BR')*sortDir;return (x-y)*sortDir;});
+   $('tbody').innerHTML=shown.map(x=>'<tr><td><strong>'+x.uf+'</strong></td><td>'+x.name+'</td><td><span class="pill">'+x.region+'</span></td><td class="n">'+fmt(x.periodo)+'</td><td class="n">'+fmt(x.acum)+'</td></tr>').join('');
+ }
+ function render(){
+   const m=values(), shown=D.ufs.filter(inRegion);
+   const total=shown.reduce((s,u)=>s+m[u],0);
+   $('kpiTotal').textContent=fmt(total);
+   $('kpiTotalFoot').textContent=yearSel.value==='__all'?'2022 a 2026':('ano de '+yearSel.value);
+   const topState=shown.slice().sort((a,b)=>m[b]-m[a])[0];
+   $('kpiTopState').textContent=topState?D.nomes[topState]:'—';
+   $('kpiTopStateFoot').textContent=topState?(fmt(m[topState])+' casos'):'';
+   const rt=regionTotals(m), topRegion=REGIONS.slice().sort((a,b)=>rt[b]-rt[a])[0];
+   $('kpiTopRegion').textContent=topRegion;$('kpiTopRegionFoot').textContent=fmt(rt[topRegion])+' casos';
+   $('kpiPending').textContent=fmt(D.cards.provaveis+D.cards.suspeitos);
+   const ri=REGIONS.map(r=>({name:r,value:rt[r]})).filter(x=>regionSel.value===ALLR||x.name===regionSel.value).sort((a,b)=>b.value-a.value);
+   bars($('regionBars'),ri,'f-green',true);
+   const si=shown.map(u=>({name:D.nomes[u],value:m[u]})).sort((a,b)=>b.value-a.value).slice(0,12);
+   bars($('stateBars'),si,'f-blue',false);
+   donut(rt,total); trend(m); separation(); table(m);
+ }
+ yearSel.addEventListener('change',render); regionSel.addEventListener('change',render);
+ $('regionBars').addEventListener('click',e=>{const row=e.target.closest('.bar-row');if(!row)return;const name=row.getAttribute('data-name');regionSel.value=(regionSel.value===name)?ALLR:name;render();});
+ document.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;sortDir=(sortKey===k)?-sortDir:-1;sortKey=k;render();}));
+ render();
+})();
+</script>
+</body>
+</html>

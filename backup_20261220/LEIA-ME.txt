@@ -1,0 +1,35 @@
+DASHBOARD MPOX — casos por região e estado
+==========================================
+
+Arquivos
+--------
+- index.html  -> aplicativo web interativo e responsivo (abra no navegador)
+- dados.json  -> todos os números (fonte, cards, separação, matriz ano x UF)
+- gerar.py    -> reconstrói o index.html a partir do dados.json
+
+Como atualizar os dados
+-----------------------
+1. Edite dados.json com os novos números do painel oficial:
+   https://www.gov.br/saude/pt-br/composicao/svsa/cnie/painel-mpox
+2. Rode:  python3 gerar.py
+3. O index.html é reescrito automaticamente.
+
+Atualização diária automática
+-----------------------------
+O painel oficial é interativo (Power BI) e não tem uma API pública de
+consulta (acesso direto retorna 401). Por isso a leitura dos números é
+feita pelo navegador. Para atualizar todo dia sem intervenção, é necessário
+publicar o site e agendar uma rotina que releia o painel, atualize dados.json
+e rode gerar.py. Isso depende de autorização para publicar.
+
+Fontes
+------
+- Painel Mpox, Ministério da Saúde (dados até 18/12/2026)
+- Agência Brasil (15/12/2026) e imprensa que cita o painel para as divisões
+  de SP, RJ e MG (15/12/2026).
+
+Nota sobre "em confirmação"
+---------------------------
+= casos prováveis + suspeitos em investigação (ainda não confirmados).
+O painel separa essas categorias só no total nacional. Por estado, mostra
+confirmados + prováveis somados.
